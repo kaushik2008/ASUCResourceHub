@@ -1,0 +1,74 @@
+---
+import ChevronDown from '@lucide/astro/icons/chevron-down';
+import CircleAlert from '@lucide/astro/icons/circle-exclamation-point';
+
+interface Props {
+  /** Unique on the page; also used for the control's id. */
+  id: string;
+  name: string;
+  label: string;
+  type?: 'text' | 'email' | 'textarea' | 'select';
+  placeholder?: string;
+  helper?: string;
+  required?: boolean;
+  readonly?: boolean;
+  options?: string[];
+  autocomplete?: string;
+  inputmode?: 'url' | 'email' | 'text';
+}
+
+const {
+  id,
+  name,
+  label,
+  type = 'text',
+  placeholder,
+  helper,
+  required = false,
+  readonly = false,
+  options = [],
+  autocomplete,
+  inputmode,
+} = Astro.props;
+
+// Optional fields say so in the label; required ones get no asterisk (DESIGN.md 5.9).
+const labelText = required || readonly ? label : `${label} (optional)`;
+const describedBy = [helper && `${id}-helper`, `${id}-error`].filter(Boolean).join(' ');
+const shared = { id, name, required, 'aria-describedby': describedBy, class: 'field__control' };
+const errorText = type === 'email' ? 'Enter a full email address, like you@berkeley.edu.' : 'This field is required.';
+---
+
+<div class="field">
+  <label class="field__label" for={id}>{labelText}</label>
+  <div class="field__box">
+    {
+      type === 'textarea' ? (
+        <textarea {...shared} placeholder={placeholder} />
+      ) : type === 'select' ? (
+        <>
+          <select {...shared}>
+            <option value="">{placeholder}</option>
+            {options.map((option) => (
+              <option>{option}</option>
+            ))}
+          </select>
+          <ChevronDown class="field__chevron" size={20} aria-hidden="true" />
+        </>
+      ) : (
+        <input
+          {...shared}
+          type={type}
+          placeholder={placeholder}
+          readonly={readonly}
+          autocomplete={autocomplete}
+          inputmode={inputmode}
+        />
+      )
+    }
+  </div>
+  {helper && <p class="field__helper" id={`${id}-helper`}>{helper}</p>}
+  <p class="field__error" id={`${id}-error`} hidden>
+    <CircleAlert size={16} aria-hidden="true" />
+    {errorText}
+  </p>
+</div>

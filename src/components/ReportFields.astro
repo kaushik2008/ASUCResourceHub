@@ -1,0 +1,49 @@
+---
+// The Report a problem fields (DESIGN.md 5.5). Used in the popup, where the
+// listing is filled in from the card, and on the Suggest page's "Fix a
+// listing" mode, where the student types it.
+import Field from './Field.astro';
+
+interface Props {
+  prefix: string;
+  prefilled?: boolean;
+}
+
+const { prefix, prefilled = false } = Astro.props;
+---
+
+<Field
+  id={`${prefix}-listing`}
+  name="listing"
+  label="Listing"
+  required={!prefilled}
+  readonly={prefilled}
+  placeholder="e.g. Moffitt Library"
+  helper={prefilled ? 'Filled in from the card you clicked.' : 'The name on the card, and the page it is on.'}
+/>
+<Field
+  id={`${prefix}-problem`}
+  name="problem"
+  label="What's wrong?"
+  type="select"
+  required
+  placeholder="Choose one"
+  options={['Hours changed', 'Broken link', 'Closed', 'Wrong info', 'Other']}
+/>
+<Field
+  id={`${prefix}-details`}
+  name="details"
+  label="Details"
+  type="textarea"
+  required
+  placeholder="e.g. the hours changed, the link is broken, it closed"
+/>
+<Field
+  id={`${prefix}-email`}
+  name="email"
+  label="Your email"
+  type="email"
+  placeholder="you@berkeley.edu"
+  autocomplete="email"
+  helper="Only used to follow up. We won't share it."
+/>

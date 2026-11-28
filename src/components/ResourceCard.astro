@@ -1,0 +1,77 @@
+---
+// One resource (PRD F5, DESIGN.md 5.2). Same fields in the same order
+// everywhere; a field with no data is left out, never shown as "—".
+import ArrowUpRight from '@lucide/astro/icons/arrow-up-right';
+import Alert from './Alert.astro';
+import type { Card } from '../lib/content';
+import { contactParts, formatDate } from '../lib/format';
+
+interface Props {
+  card: Card;
+  /** Page name for the report popup, e.g. "Academic Support". */
+  pageName: string;
+  /** Search results: the pages this card is on, shown as links. */
+  pages?: { slug: string; name: string }[];
+  /** Category pages give the card an id so results can link straight to it. */
+  anchor?: boolean;
+  [attribute: string]: unknown;
+}
+
+const { card, pageName, pages, anchor = false, ...attributes } = Astro.props;
+const links = [{ label: card.link_label, url: card.url }, ...card.extra_links];
+---
+
+<article class="card" id={anchor ? card.id : undefined} data-id={card.id} data-groups={card.groups.join(' ')} {...attributes}>
+  <span class="badge"><span class="sr-only">Run by </span>{card.run_by}</span>
+  <h3 class="card__title">{card.title}</h3>
+  <p class="card__description">{card.description}</p>
+  {
+    card.needs_verification && (
+      <Alert status="warning">We're still confirming this one. Check the link before you rely on it.</Alert>
+    )
+  }
+  {
+    card.where_when && (
+      <dl class="card__where">
+        <dt>Where &amp; when</dt>
+        <dd>{card.where_when}</dd>
+      </dl>
+    )
+  }
+  {
+    card.contact && (
+      <p class="card__contact">
+        Contact: {contactParts(card.contact).map((part) => (part.href ? <a href={part.href}>{part.text}</a> : part.text))}
+      </p>
+    )
+  }
+  {
+    pages && (
+      <p class="card__pages">
+        On: {pages.map((page, i) => (
+          <>
+            {i > 0 && ' · '}
+            <a href={`/${page.slug}/#${card.id}`}>{page.name}</a>
+          </>
+        ))}
+      </p>
+    )
+  }
+  <div class="card__actions">
+    <div class="card__links">
+      {
+        links.map((link) => (
+          <a class="button" href={link.url} target="_blank" rel="noopener">
+            {link.label}
+            <ArrowUpRight size={16} aria-hidden="true" />
+            <span class="sr-only">(opens in a new tab)</span>
+          </a>
+        ))
+      }
+    </div>
+    <button class="text-link" type="button" data-report={`${card.title} · ${pageName}`} data-id={card.id}>
+      Something wrong?<span class="sr-only"> Report a problem with {card.title}</span>
+    </button>
+  </div>
+  <p class="card__verified">Verified {formatDate(card.last_verified)}</p>
+</article>
