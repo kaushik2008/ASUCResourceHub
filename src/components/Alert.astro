@@ -1,0 +1,18 @@
+---
+import Check from '@lucide/astro/icons/check';
+import CircleAlert from '@lucide/astro/icons/circle-exclamation-point';
+import Info from '@lucide/astro/icons/info';
+
+interface Props {
+  status: 'success' | 'warning' | 'error' | 'info';
+  [attribute: string]: unknown;
+}
+
+const { status, ...attributes } = Astro.props;
+const Icon = { success: Check, warning: CircleAlert, error: CircleAlert, info: Info }[status];
+---
+
+<div class={`alert alert--${status}`} {...attributes}>
+  <Icon size={20} aria-hidden="true" />
+  <p><slot /></p>
+</div>
