@@ -1,0 +1,120 @@
+---
+// Home (PRD F3): the Ask bar first, then all 12 categories.
+import Search from '@lucide/astro/icons/search';
+import Base from '../layouts/Base.astro';
+import { SITE } from '../config';
+import { pages } from '../lib/content';
+
+// `short` is the label the mobile design uses.
+const suggestions: { label: string; short?: string }[] = [
+  { label: "I can't afford food this week", short: "I can't afford food" },
+  { label: 'Help paying rent' },
+  { label: "I'm falling behind in a class", short: 'Falling behind in a class' },
+  { label: 'I want to talk to someone' },
+];
+---
+
+<Base home>
+  <div class="home">
+    <section class="hero" aria-labelledby="hero-title">
+      <p class="hero__tag">{SITE.tagline}</p>
+      <h1 id="hero-title">What do you need help with today?</h1>
+      <p class="hero__lead">
+        Ask a question, or browse the categories below.<span class="wide-only"> Each one is a full page of resources.</span>
+      </p>
+      <form class="ask" action="/search/" role="search" data-ask>
+        <label class="ask__label" for="ask-input">Ask or search</label>
+        <div class="ask-bar">
+          <div class="ask-bar__input">
+            <Search size={20} aria-hidden="true" />
+            <input
+              id="ask-input"
+              name="q"
+              type="search"
+              placeholder="Ask anything…"
+              data-placeholder-wide="I can't afford groceries this week"
+              autocomplete="off"
+              aria-describedby="ask-helper"
+            />
+          </div>
+          <button class="button button--accent" type="submit">Ask</button>
+        </div>
+        <p class="ask__helper" id="ask-helper">
+          Answers come only from resources on this site, with links. What you type stays on your device and isn't saved.
+        </p>
+      </form>
+      <ul class="suggestions" aria-label="Example questions">
+        {
+          suggestions.map((suggestion) => (
+            <li>
+              <a class="chip chip--suggestion" href={`/search/#q=${encodeURIComponent(suggestion.label)}`}>
+                {
+                  suggestion.short ? (
+                    <>
+                      <span class="wide-only">{suggestion.label}</span>
+                      <span class="narrow-only">{suggestion.short}</span>
+                    </>
+                  ) : (
+                    suggestion.label
+                  )
+                }
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <section class="browse" aria-labelledby="browse-title">
+      <div class="browse__heading">
+        <h2 id="browse-title">Or browse by category</h2>
+        <p>Each opens a page of resources</p>
+      </div>
+      <ul class="tile-grid">
+        {
+          pages.map((page) => (
+            <li>
+              <a class="tile" href={`/${page.slug}/`} data-cat={page.code}>
+                <span class="tile__top">
+                  <span class="tile__code" aria-hidden="true">{page.code.toUpperCase()}</span>
+                  <span>{page.count} resources</span>
+                </span>
+                <span class="tile__text">
+                  <span class="tile__name">{page.name}</span>
+                  <span class="tile__blurb">{page.blurb}</span>
+                </span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+  </div>
+</Base>
+
+<style>
+  .tile-grid > li {
+    display: contents;
+  }
+</style>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('[data-ask]')!;
+  const input = form.querySelector<HTMLInputElement>('input')!;
+
+  // The longer example only fits the desktop Ask bar (DESIGN.md 5.3).
+  const wide = matchMedia('(min-width: 1200px)');
+  const narrowPlaceholder = input.placeholder;
+  const setPlaceholder = () => (input.placeholder = wide.matches ? input.dataset.placeholderWide! : narrowPlaceholder);
+  wide.addEventListener('change', setPlaceholder);
+  setPlaceholder();
+
+  // Put the question in the URL fragment, which browsers never send to a
+  // server, so no question reaches server logs or analytics.
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const query = input.value.trim();
+    if (query) location.href = `/search/#q=${encodeURIComponent(query)}`;
+    else input.focus();
+  });
+</script>

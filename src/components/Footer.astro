@@ -1,0 +1,19 @@
+---
+// PRD F8: last updated date, key source links, contact for corrections.
+import { SOURCES } from '../config';
+import { formatDate } from '../lib/format';
+import { lastUpdated } from '../lib/content';
+---
+
+<footer class="footer">
+  <p>
+    Last updated {formatDate(lastUpdated)} · Sources: {
+      SOURCES.map((source, i) => (
+        <>
+          {i > 0 && ', '}
+          <a href={source.url}>{source.label}</a>
+        </>
+      ))
+    } · <a href="/suggest/#fix">Report a problem</a>
+  </p>
+</footer>

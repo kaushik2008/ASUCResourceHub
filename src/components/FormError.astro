@@ -1,0 +1,15 @@
+---
+import Alert from './Alert.astro';
+import { FORMS_ENDPOINT } from '../config';
+---
+
+{
+  !FORMS_ENDPOINT && (
+    <Alert status="warning">
+      Preview mode: this form isn't connected to a review queue yet, so nothing you send is stored.
+    </Alert>
+  )
+}
+<Alert status="error" data-form-error hidden tabindex="-1" role="alert">
+  We couldn't send that just now. Check your connection and try again.
+</Alert>

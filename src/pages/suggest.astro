@@ -1,0 +1,170 @@
+---
+// Suggest a resource (PRD F9, DESIGN.md 5.9). Two modes: add a new resource,
+// or fix a listing (the Report a problem fields). Both go to a review queue.
+import Alert from '../components/Alert.astro';
+import Field from '../components/Field.astro';
+import FormError from '../components/FormError.astro';
+import ReportFields from '../components/ReportFields.astro';
+import Base from '../layouts/Base.astro';
+import { CATEGORIES } from '../content/categories';
+
+const lead =
+  "Know about help for Berkeley students that isn't listed here, or found a listing that's wrong? Tell us and we'll review it within 7 days.";
+---
+
+<Base title="Suggest a resource" description={lead} current="suggest">
+  <header class="page-header">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="/">Home</a>
+      <span aria-hidden="true">/</span>
+      <span aria-current="page">Suggest a resource</span>
+    </nav>
+    <h1>Suggest a resource</h1>
+    <p class="page-header__lead">{lead}</p>
+  </header>
+
+  <div class="suggest" data-suggest>
+    <form class="panel form" data-suggest-form>
+      <FormError />
+      <fieldset class="field">
+        <legend class="field__label">What would you like to do?</legend>
+        <div class="chip-row" data-mode>
+          <button class="chip" type="button" aria-pressed="true" data-value="add">Add a new resource</button>
+          <button class="chip" type="button" aria-pressed="false" data-value="fix">Fix a listing</button>
+        </div>
+      </fieldset>
+
+      <div class="form__fields" data-fields="add">
+        <Field id="s-name" name="name" label="Resource name" required placeholder="e.g. the name students would search for" />
+        <Field
+          id="s-link"
+          name="link"
+          label="Link"
+          required
+          inputmode="url"
+          placeholder="https://"
+          helper="Website, sign-up form or Instagram page."
+        />
+        <Field
+          id="s-page"
+          name="page"
+          label="Which page should it go on?"
+          type="select"
+          required
+          placeholder="Choose a category"
+          options={[...CATEGORIES.map((c) => c.name), "I'm not sure"]}
+        />
+        <Field
+          id="s-run-by"
+          name="run_by"
+          label="Who runs it?"
+          type="select"
+          placeholder="e.g. ASUC, Campus, a student org"
+          options={['ASUC', 'Student Union', 'Campus', 'A student org', 'City or county', 'Off-campus', "I'm not sure"]}
+        />
+        <Field
+          id="s-offer"
+          name="offers"
+          label="What does it offer?"
+          type="textarea"
+          required
+          placeholder="What does it give students, and who is it for?"
+          helper="One or two sentences is enough."
+        />
+        <Field id="s-where" name="where_when" label="Where and when" placeholder="Building, room, hours" />
+        <Field
+          id="s-email"
+          name="email"
+          label="Your email"
+          type="email"
+          placeholder="you@berkeley.edu"
+          autocomplete="email"
+          helper="Only used to follow up. We won't share it."
+        />
+      </div>
+
+      <div class="form__fields" data-fields="fix" hidden>
+        <ReportFields prefix="fix" />
+      </div>
+
+      <div class="form__actions">
+        <button class="button" type="submit" data-submit>Submit suggestion</button>
+        <a class="button button--secondary" href="/">Cancel</a>
+      </div>
+    </form>
+
+    <aside class="aside">
+      <section class="panel" aria-labelledby="next-title">
+        <h2 id="next-title">What happens next</h2>
+        <ol class="steps">
+          <li>It goes to a review queue. Nothing is posted automatically.</li>
+          <li>The team checks it against the official source within 7 days.</li>
+          <li>If it fits, it's added to the right page with a "Verified" date.</li>
+          <li>If you left an email, we'll tell you what happened.</li>
+        </ol>
+      </section>
+      <Alert status="info">Spotted a mistake on a listing? Use "Something wrong?" on that card. It's quicker.</Alert>
+    </aside>
+  </div>
+
+  <section class="panel" aria-labelledby="sent-title" data-sent hidden>
+    <Alert status="success" role="status">Thanks — your suggestion was sent for review.</Alert>
+    <h2 id="sent-title" tabindex="-1">We'll review it within 7 days</h2>
+    <p class="panel__lead">
+      Nothing is posted automatically. The team checks each suggestion against the official source first. If you left
+      an email, we'll tell you what happened.
+    </p>
+    <div class="form__actions">
+      <a class="button" href="/">Back to home</a>
+      <button class="button button--secondary" type="button" data-again>Suggest another</button>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import { resetForm, wireForm } from '../lib/forms';
+
+  const layout = document.querySelector<HTMLElement>('[data-suggest]')!;
+  const form = document.querySelector<HTMLFormElement>('[data-suggest-form]')!;
+  const sent = document.querySelector<HTMLElement>('[data-sent]')!;
+  const submit = form.querySelector<HTMLElement>('[data-submit]')!;
+  const modes = [...form.querySelectorAll<HTMLButtonElement>('[data-mode] button')];
+  const groups = [...form.querySelectorAll<HTMLElement>('[data-fields]')];
+  let mode = 'add';
+
+  function setMode(next: string) {
+    mode = next;
+    for (const button of modes) button.setAttribute('aria-pressed', String(button.dataset.value === mode));
+    for (const group of groups) {
+      const active = group.dataset.fields === mode;
+      group.hidden = !active;
+      // Disabled controls are skipped by validation and left out of what is sent.
+      for (const control of group.querySelectorAll<HTMLInputElement>('.field__control')) control.disabled = !active;
+    }
+    submit.textContent = mode === 'add' ? 'Submit suggestion' : 'Send report';
+  }
+
+  for (const button of modes) button.addEventListener('click', () => setMode(button.dataset.value!));
+  // The footer's "Report a problem" link opens this page at #fix.
+  setMode(location.hash === '#fix' ? 'fix' : 'add');
+  addEventListener('hashchange', () => setMode(location.hash === '#fix' ? 'fix' : 'add'));
+
+  wireForm(
+    form,
+    'suggestion',
+    () => {
+      layout.hidden = true;
+      sent.hidden = false;
+      sent.querySelector('h2')!.focus();
+      scrollTo({ top: 0 });
+    },
+  );
+
+  sent.querySelector('[data-again]')!.addEventListener('click', () => {
+    resetForm(form);
+    setMode(mode);
+    sent.hidden = true;
+    layout.hidden = false;
+    form.querySelector<HTMLInputElement>('.field__control:not(:disabled)')!.focus();
+  });
+</script>
