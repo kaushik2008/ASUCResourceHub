@@ -63,7 +63,13 @@ Copy `.env.example` to `.env`.
 - `SITE_URL`: the public URL, for canonical links.
 - `PUBLIC_FORMS_ENDPOINT`: where the Suggest and Report forms POST JSON. While it is empty the forms run in preview mode and say so on the page; nothing is stored.
 
+- `BASE_PATH`: only when the site is served from a sub-path. Internal links go through `url()` in `src/lib/paths.ts`, so use it for any new link.
+
 The site name is set once in `src/config.ts`.
+
+## Deploying
+
+`.github/workflows/deploy.yml` tests, builds and publishes to GitHub Pages on every push to `main` (or from the Actions tab). One-time setup: repo Settings → Pages → Source: **GitHub Actions**. The workflow sets `SITE_URL` and `BASE_PATH` itself.
 
 ## Still open
 

@@ -1,4 +1,5 @@
 ---
+import { url } from '../lib/paths';
 // Home (PRD F3): the Ask bar first, then all 12 categories.
 import Search from '@lucide/astro/icons/search';
 import Base from '../layouts/Base.astro';
@@ -22,7 +23,7 @@ const suggestions: { label: string; short?: string }[] = [
       <p class="hero__lead">
         Ask a question, or browse the categories below.<span class="wide-only"> Each one is a full page of resources.</span>
       </p>
-      <form class="ask" action="/search/" role="search" data-ask>
+      <form class="ask" action={url('/search/')} role="search" data-ask>
         <label class="ask__label" for="ask-input">Ask or search</label>
         <div class="ask-bar">
           <div class="ask-bar__input">
@@ -47,7 +48,7 @@ const suggestions: { label: string; short?: string }[] = [
         {
           suggestions.map((suggestion) => (
             <li>
-              <a class="chip chip--suggestion" href={`/search/#q=${encodeURIComponent(suggestion.label)}`}>
+              <a class="chip chip--suggestion" href={url(`/search/#q=${encodeURIComponent(suggestion.label)}`)}>
                 {
                   suggestion.short ? (
                     <>
@@ -74,7 +75,7 @@ const suggestions: { label: string; short?: string }[] = [
         {
           pages.map((page) => (
             <li>
-              <a class="tile" href={`/${page.slug}/`} data-cat={page.code}>
+              <a class="tile" href={url(`/${page.slug}/`)} data-cat={page.code}>
                 <span class="tile__top">
                   <span class="tile__code" aria-hidden="true">{page.code.toUpperCase()}</span>
                   <span>{page.count} resources</span>
@@ -99,6 +100,7 @@ const suggestions: { label: string; short?: string }[] = [
 </style>
 
 <script>
+  import { url } from '../lib/paths';
   const form = document.querySelector<HTMLFormElement>('[data-ask]')!;
   const input = form.querySelector<HTMLInputElement>('input')!;
 
@@ -114,7 +116,7 @@ const suggestions: { label: string; short?: string }[] = [
   form.addEventListener('submit', (event) => {
     event.preventDefault();
     const query = input.value.trim();
-    if (query) location.href = `/search/#q=${encodeURIComponent(query)}`;
+    if (query) location.href = url(`/search/#q=${encodeURIComponent(query)}`);
     else input.focus();
   });
 </script>

@@ -1,4 +1,5 @@
 ---
+import { url } from '../lib/paths';
 import Base from '../layouts/Base.astro';
 ---
 
@@ -6,6 +7,6 @@ import Base from '../layouts/Base.astro';
   <header class="page-header">
     <h1>Page not found</h1>
     <p class="page-header__lead">That page doesn't exist, or it moved. Every resource is still in the menu.</p>
-    <a class="button" href="/">Back to home</a>
+    <a class="button" href={url('/')}>Back to home</a>
   </header>
 </Base>

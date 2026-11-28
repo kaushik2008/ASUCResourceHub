@@ -1,4 +1,5 @@
 ---
+import { url } from '../lib/paths';
 // PRD F8: last updated date, key source links, contact for corrections.
 import { SOURCES } from '../config';
 import { formatDate } from '../lib/format';
@@ -14,6 +15,6 @@ import { lastUpdated } from '../lib/content';
           <a href={source.url}>{source.label}</a>
         </>
       ))
-    } · <a href="/suggest/#fix">Report a problem</a>
+    } · <a href={url('/suggest/#fix')}>Report a problem</a>
   </p>
 </footer>

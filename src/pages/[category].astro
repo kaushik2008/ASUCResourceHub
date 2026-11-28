@@ -1,4 +1,5 @@
 ---
+import { url } from '../lib/paths';
 // Category page (PRD F4): header, filters, search within the page, then
 // sections of resource cards.
 import Base from '../layouts/Base.astro';
@@ -28,7 +29,7 @@ const groups = RUN_BY_GROUPS.map((group) => ({
 <Base title={page.name} description={page.lead} current={page.slug}>
   <header class="page-header" data-cat={page.code}>
     <nav class="breadcrumb" aria-label="Breadcrumb">
-      <a href="/">Home</a>
+      <a href={url('/')}>Home</a>
       <span aria-hidden="true">/</span>
       <span aria-current="page">{page.name}</span>
     </nav>
@@ -90,7 +91,7 @@ const groups = RUN_BY_GROUPS.map((group) => ({
   </div>
 
   <p class="empty" data-empty hidden>
-    Nothing on this page matches. Try other words, pick "All", or <a href="/search/">search every page</a>.
+    Nothing on this page matches. Try other words, pick "All", or <a href={url('/search/')}>search every page</a>.
   </p>
 
   <ReportDialog slot="after" />

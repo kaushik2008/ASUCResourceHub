@@ -119,7 +119,8 @@ let loaded: Promise<ReturnType<typeof createSearch>> | undefined;
 
 /** Loads the index once per page view. */
 export function loadSearch() {
-  loaded ??= fetch('/search-index.json')
+  // BASE_URL: the site may be served from a sub-path (see lib/paths.ts).
+  loaded ??= fetch(`${import.meta.env.BASE_URL.replace(/\/$/, '')}/search-index.json`)
     .then((response) => response.json())
     .then(createSearch);
   return loaded;

@@ -1,4 +1,5 @@
 ---
+import { url } from '../lib/paths';
 // Suggest a resource (PRD F9, DESIGN.md 5.9). Two modes: add a new resource,
 // or fix a listing (the Report a problem fields). Both go to a review queue.
 import Alert from '../components/Alert.astro';
@@ -15,7 +16,7 @@ const lead =
 <Base title="Suggest a resource" description={lead} current="suggest">
   <header class="page-header">
     <nav class="breadcrumb" aria-label="Breadcrumb">
-      <a href="/">Home</a>
+      <a href={url('/')}>Home</a>
       <span aria-hidden="true">/</span>
       <span aria-current="page">Suggest a resource</span>
     </nav>
@@ -89,7 +90,7 @@ const lead =
 
       <div class="form__actions">
         <button class="button" type="submit" data-submit>Submit suggestion</button>
-        <a class="button button--secondary" href="/">Cancel</a>
+        <a class="button button--secondary" href={url('/')}>Cancel</a>
       </div>
     </form>
 
@@ -115,7 +116,7 @@ const lead =
       an email, we'll tell you what happened.
     </p>
     <div class="form__actions">
-      <a class="button" href="/">Back to home</a>
+      <a class="button" href={url('/')}>Back to home</a>
       <button class="button button--secondary" type="button" data-again>Suggest another</button>
     </div>
   </section>

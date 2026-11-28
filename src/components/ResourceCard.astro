@@ -1,4 +1,5 @@
 ---
+import { url } from '../lib/paths';
 // One resource (PRD F5, DESIGN.md 5.2). Same fields in the same order
 // everywhere; a field with no data is left out, never shown as "—".
 import ArrowUpRight from '@lucide/astro/icons/arrow-up-right';
@@ -51,7 +52,7 @@ const links = [{ label: card.link_label, url: card.url }, ...card.extra_links];
         On: {pages.map((page, i) => (
           <>
             {i > 0 && ' · '}
-            <a href={`/${page.slug}/#${card.id}`}>{page.name}</a>
+            <a href={url(`/${page.slug}/#${card.id}`)}>{page.name}</a>
           </>
         ))}
       </p>

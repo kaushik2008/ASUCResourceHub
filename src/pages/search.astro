@@ -1,4 +1,5 @@
 ---
+import { url } from '../lib/paths';
 // Results for the home page's Ask bar (PRD F6, F11). Every card on the site
 // is rendered here and hidden; the script shows the ones that match, best
 // first. Answers can only be cards, each linking to its source and its page.
@@ -12,7 +13,7 @@ import { allCards, crisisCards } from '../lib/content';
 <Base title="Search" noindex>
   <header class="page-header">
     <nav class="breadcrumb" aria-label="Breadcrumb">
-      <a href="/">Home</a>
+      <a href={url('/')}>Home</a>
       <span aria-hidden="true">/</span>
       <span aria-current="page">Search</span>
     </nav>
@@ -22,7 +23,7 @@ import { allCards, crisisCards } from '../lib/content';
     </p>
   </header>
 
-  <form class="filter-bar" action="/search/" role="search" data-search>
+  <form class="filter-bar" action={url('/search/')} role="search" data-search>
     <div class="filter-bar__group search-bar">
       <SearchInput id="search-input" label="Ask or search" placeholder="I can't afford groceries this week" />
       <button class="button" type="submit">Search</button>
@@ -37,7 +38,7 @@ import { allCards, crisisCards } from '../lib/content';
     </div>
     <p class="section__note">
       In an emergency call 911. These lines are free. More on the{' '}
-      <a href="/safety-crisis-support/">Safety &amp; Crisis Support</a> page.
+      <a href={url('/safety-crisis-support/')}>Safety &amp; Crisis Support</a> page.
     </p>
     <div class="card-grid">
       {crisisCards.map((card) => <ResourceCard card={card} pageName={card.pages[0].name} pages={card.pages} />)}
@@ -56,14 +57,15 @@ import { allCards, crisisCards } from '../lib/content';
   </div>
 
   <p class="empty" data-empty hidden>
-    Nothing on this site matches that yet. Try fewer or different words, or <a href="/">browse by category</a>. If
-    something is missing, <a href="/suggest/">suggest a resource</a>.
+    Nothing on this site matches that yet. Try fewer or different words, or <a href={url('/')}>browse by category</a>. If
+    something is missing, <a href={url('/suggest/')}>suggest a resource</a>.
   </p>
 
   <ReportDialog slot="after" />
 </Base>
 
 <script>
+  import { url } from '../lib/paths';
   import { isCrisis, loadSearch } from '../lib/search';
 
   const form = document.querySelector<HTMLFormElement>('[data-search]')!;
@@ -111,7 +113,7 @@ import { allCards, crisisCards } from '../lib/content';
   form.addEventListener('submit', (event) => {
     event.preventDefault();
     const query = input.value.trim();
-    history.replaceState(null, '', query ? `/search/#q=${encodeURIComponent(query)}` : '/search/');
+    history.replaceState(null, '', url(query ? `/search/#q=${encodeURIComponent(query)}` : '/search/'));
     run(query).then(() => summary.focus());
   });
 
