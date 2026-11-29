@@ -212,7 +212,8 @@ textarea {
 
 /* ---------- Nav item ---------- */
 
-.nav-item {
+.nav-item,
+.theme-toggle {
   display: flex;
   align-items: center;
   gap: var(--space-10);
@@ -231,11 +232,32 @@ textarea {
   border-radius: var(--radius-dot);
   background: var(--cat-tint);
 }
-.nav-item:hover {
+.nav-item:hover,
+.theme-toggle:hover {
   background: var(--bg-page);
 }
-.nav-item:focus-visible {
+.nav-item:focus-visible,
+.theme-toggle:focus-visible {
   outline-offset: -2px;
+}
+
+/* Light/Dark switch at the bottom of the nav. Shows the mode it switches to. */
+.theme-toggle {
+  /* Lines the 16px icon's centre up with the 10px nav dots above. */
+  gap: var(--space-8);
+  padding-left: var(--space-6);
+  border: 0;
+  background: none;
+  color: var(--text-muted);
+  text-align: left;
+  cursor: pointer;
+}
+.theme-toggle span {
+  display: flex;
+}
+:root[data-theme='dark'] .theme-toggle .to-dark,
+:root:not([data-theme='dark']) .theme-toggle .to-light {
+  display: none;
 }
 .nav-item[aria-current='page'] {
   background: var(--cat-tint);

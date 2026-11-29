@@ -134,8 +134,8 @@
   --motion-modal: 200ms ease-out;
 }
 
-/* Manual override for the system setting. The toggle's placement is still
-   undecided (DESIGN.md 2.4); setting data-theme on <html> is all it needs. */
+/* Set on <html> by the Light/Dark toggle in the nav (layouts/Base.astro).
+   Without it (no JavaScript) the page follows the system setting. */
 :root[data-theme='light'] {
   color-scheme: light;
 }

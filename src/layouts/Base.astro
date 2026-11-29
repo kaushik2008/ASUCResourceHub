@@ -4,6 +4,8 @@ import '@fontsource-variable/plus-jakarta-sans';
 import '../styles/tokens.css';
 import '../styles/global.css';
 import Menu from '@lucide/astro/icons/menu';
+import Moon from '@lucide/astro/icons/moon';
+import Sun from '@lucide/astro/icons/sun';
 import X from '@lucide/astro/icons/x';
 import Footer from '../components/Footer.astro';
 import { SITE } from '../config';
@@ -33,6 +35,18 @@ const fullTitle = title ? `${title} · ${SITE.name}` : `${SITE.name} · ${SITE.t
     {noindex && <meta name="robots" content="noindex" />}
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
+    <script is:inline>
+      // Before first paint, so the page never flashes the wrong mode. Uses the
+      // saved choice if there is one, otherwise the system setting.
+      (() => {
+        let saved = null;
+        try {
+          saved = localStorage.getItem('theme');
+        } catch {}
+        const dark = saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+        document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+      })();
+    </script>
     <link rel="icon" href={url('/favicon.svg')} type="image/svg+xml" />
   </head>
   <body>
@@ -68,6 +82,12 @@ const fullTitle = title ? `${title} · ${SITE.name}` : `${SITE.name} · ${SITE.t
           <a class="button button--secondary" href={url('/suggest/')} aria-current={current === 'suggest' ? 'page' : undefined}>
             Suggest a resource
           </a>
+          <button class="theme-toggle" type="button" data-theme-toggle>
+            <span class="to-dark"><Moon size={16} aria-hidden="true" /></span>
+            <span class="to-dark">Dark mode</span>
+            <span class="to-light"><Sun size={16} aria-hidden="true" /></span>
+            <span class="to-light">Light mode</span>
+          </button>
         </nav>
       </header>
       <main class:list={['main', { 'main--home': home }]} id="main">
@@ -94,6 +114,16 @@ const fullTitle = title ? `${title} · ${SITE.name}` : `${SITE.name} · ${SITE.t
           toggle.focus();
         }
       });
+      document.querySelector('[data-theme-toggle]')!.addEventListener('click', () => {
+        const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+        root.dataset.theme = next;
+        try {
+          localStorage.setItem('theme', next);
+        } catch {
+          // Storage can be blocked (private windows); the choice then lasts for this page.
+        }
+      });
+
       // The menu only exists below the desktop breakpoint.
       matchMedia('(min-width: 1200px)').addEventListener('change', () => setMenu(false));
     </script>

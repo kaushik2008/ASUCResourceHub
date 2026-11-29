@@ -81,4 +81,3 @@ From the PRD and DESIGN.md:
 - Moving content from JSON in the repo to a CMS or Airtable so non-engineers can edit without a deploy.
 - Structured hours, which the "Open now" filter (P1) needs.
 - Page owners, analytics and the weekly link checker.
-- Where the Light/Dark toggle goes. The site follows the system setting; setting `data-theme="light"` or `"dark"` on `<html>` overrides it.
