@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { parseContentPlan } from '../scripts/import-content.mjs';
-import { contactParts, runByGroups } from '../src/lib/format.ts';
+import { contactParts } from '../src/lib/format.ts';
 import { createSearch, isCrisis } from '../src/lib/search.ts';
 
 const data = JSON.parse(readFileSync(new URL('../src/content/resources.json', import.meta.url), 'utf8'));
@@ -28,7 +28,6 @@ test('every record has the required fields and no "—" placeholders', () => {
     assert.ok(r.placements.length >= 1, r.id);
     for (const p of r.placements) assert.ok(sections.has(`${p.page}/${p.section}`), `${r.id}: unknown placement`);
     assert.ok(!JSON.stringify(r).includes('"—"'), r.id);
-    runByGroups(r.run_by); // throws on a value the filters don't know
   }
 });
 
@@ -38,15 +37,6 @@ test('the four crisis numbers are on Safety & Crisis Support (PRD F1)', () => {
     .map((r) => r.contact ?? '')
     .join(' ');
   for (const number of ['911', '(855) 817-5667', '988', '(510) 643-2005']) assert.ok(onPage.includes(number), number);
-});
-
-test('run-by values map to filters as DESIGN.md 5.4 describes', () => {
-  assert.deepEqual(runByGroups('Student Union + Campus'), ['student-union', 'campus']);
-  assert.deepEqual(runByGroups('Campus (ASUC-created)'), ['campus']);
-  assert.deepEqual(runByGroups('Student Union partner'), ['student-union']);
-  assert.deepEqual(runByGroups('City/County'), ['city-off-campus']);
-  assert.deepEqual(runByGroups('Off-campus'), ['city-off-campus']);
-  assert.throws(() => runByGroups('Someone else'));
 });
 
 test('contact lines become tap-to-call and email links', () => {

@@ -1,13 +1,12 @@
 ---
 import { url } from '../lib/paths';
-// Category page (PRD F4): header, filters, search within the page, then
-// sections of resource cards.
+// Category page (PRD F4): header, section filters, search within the page,
+// then sections of resource cards.
 import Base from '../layouts/Base.astro';
 import ReportDialog from '../components/ReportDialog.astro';
 import ResourceCard from '../components/ResourceCard.astro';
 import SearchInput from '../components/SearchInput.astro';
 import { pages, type Page } from '../lib/content';
-import { RUN_BY_GROUPS } from '../lib/format';
 
 export function getStaticPaths() {
   return pages.map((page) => ({ params: { category: page.slug }, props: { page } }));
@@ -19,11 +18,6 @@ interface Props {
 
 const { page } = Astro.props;
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
-// Every Run-by filter is always listed; one with nothing on this page is disabled.
-const groups = RUN_BY_GROUPS.map((group) => ({
-  ...group,
-  empty: !page.sections.some((section) => section.cards.some((card) => card.groups.includes(group.id))),
-}));
 ---
 
 <Base title={page.name} description={page.lead} current={page.slug}>
@@ -41,26 +35,17 @@ const groups = RUN_BY_GROUPS.map((group) => ({
     <p class="page-header__count">
       {plural(page.count, 'resource')} in {plural(page.sections.length, 'section')}
     </p>
-    <nav class="chip-row" aria-label="Sections on this page" data-section-chips>
-      {
-        page.sections.map((section, i) => (
-          <a class="chip chip--section" href={`#${section.id}`} aria-current={i === 0 ? 'true' : undefined}>
-            {section.name}
-          </a>
-        ))
-      }
-    </nav>
   </header>
 
   <div class="filter-bar" data-cat={page.code}>
-    <div class="filter-bar__group" role="group" aria-labelledby="run-by-label">
-      <span class="filter-bar__label" id="run-by-label">Run by</span>
-      <div class="chip-row" data-run-by>
-        <button class="chip" type="button" aria-pressed="true" data-group="">All</button>
+    <div class="filter-bar__group filter-bar__sections" role="group" aria-labelledby="section-label">
+      <span class="filter-bar__label" id="section-label">Section</span>
+      <div class="chip-row" data-section-filter>
+        <button class="chip chip--section" type="button" aria-pressed="true" data-section="">All</button>
         {
-          groups.map((group) => (
-            <button class="chip" type="button" aria-pressed="false" data-group={group.id} disabled={group.empty}>
-              {group.label}
+          page.sections.map((section) => (
+            <button class="chip chip--section" type="button" aria-pressed="false" data-section={section.id}>
+              {section.name}
             </button>
           ))
         }
@@ -91,7 +76,7 @@ const groups = RUN_BY_GROUPS.map((group) => ({
   </div>
 
   <p class="empty" data-empty hidden>
-    Nothing on this page matches. Try other words, pick "All", or <a href={url('/search/')}>search every page</a>.
+    Nothing here matches. Try other words, pick "All", or <a href={url('/search/')}>search every page</a>.
   </p>
 
   <ReportDialog slot="after" />
@@ -102,43 +87,51 @@ const groups = RUN_BY_GROUPS.map((group) => ({
 
   const sections = [...document.querySelectorAll<HTMLElement>('[data-sections] > section')];
   const cards = [...document.querySelectorAll<HTMLElement>('.card')];
-  const chips = [...document.querySelectorAll<HTMLAnchorElement>('[data-section-chips] a')];
-  const runBy = [...document.querySelectorAll<HTMLButtonElement>('[data-run-by] button')];
+  const chips = [...document.querySelectorAll<HTMLButtonElement>('[data-section-filter] button')];
   const searchForm = document.querySelector<HTMLFormElement>('[data-page-search]')!;
   const searchInput = searchForm.querySelector<HTMLInputElement>('input')!;
   const status = document.querySelector<HTMLElement>('[data-filter-status]')!;
   const empty = document.querySelector<HTMLElement>('[data-empty]')!;
   const pageIds = new Set(cards.map((card) => card.dataset.id!));
 
-  let group = '';
+  let sectionId = ''; // '' = all sections
   let matches: Set<string> | null = null; // null = no search text
 
   function apply() {
     let shown = 0;
-    for (const card of cards) {
-      const visible =
-        (!group || card.dataset.groups!.split(' ').includes(group)) && (!matches || matches.has(card.dataset.id!));
-      card.hidden = !visible;
-      if (visible) shown++;
-    }
-    sections.forEach((section, i) => {
-      const count = section.querySelectorAll('.card:not([hidden])').length;
+    for (const section of sections) {
+      const inSection = !sectionId || section.id === sectionId;
+      let count = 0;
+      for (const card of section.querySelectorAll<HTMLElement>('.card')) {
+        card.hidden = !inSection || (matches !== null && !matches.has(card.dataset.id!));
+        if (!card.hidden) count++;
+      }
       section.hidden = count === 0;
-      chips[i].hidden = count === 0;
       section.querySelector('[data-section-count]')!.textContent = `${count} resource${count === 1 ? '' : 's'}`;
-    });
+      shown += count;
+    }
     empty.hidden = shown > 0;
     status.textContent = `Showing ${shown} of ${cards.length} resources`;
-    markCurrentSection();
   }
 
-  for (const button of runBy) {
-    button.addEventListener('click', () => {
-      group = button.dataset.group!;
-      for (const other of runBy) other.setAttribute('aria-pressed', String(other === button));
-      apply();
-    });
+  function setSection(id: string) {
+    sectionId = id;
+    for (const chip of chips) chip.setAttribute('aria-pressed', String(chip.dataset.section === id));
+    apply();
   }
+
+  for (const chip of chips) chip.addEventListener('click', () => setSection(chip.dataset.section!));
+
+  // A link to a card or section that the current filter hides (a search
+  // result's "On: page" link, or the back button) resets the filter to All.
+  function showLinkTarget() {
+    const target = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    if (target && (target.hidden || target.closest('section')?.hidden)) {
+      setSection('');
+      target.scrollIntoView();
+    }
+  }
+  addEventListener('hashchange', showLinkTarget);
 
   searchForm.addEventListener('submit', (event) => event.preventDefault());
   searchInput.addEventListener('input', async () => {
@@ -153,28 +146,4 @@ const groups = RUN_BY_GROUPS.map((group) => ({
     }
     apply();
   });
-
-  // The section chip that is "on" is the section at the top of the screen.
-  function markCurrentSection() {
-    const visible = sections.filter((section) => !section.hidden);
-    const current = visible.findLast((section) => section.getBoundingClientRect().top <= 120) ?? visible[0];
-    sections.forEach((section, i) => {
-      if (section === current) chips[i].setAttribute('aria-current', 'true');
-      else chips[i].removeAttribute('aria-current');
-    });
-  }
-
-  let queued = false;
-  addEventListener(
-    'scroll',
-    () => {
-      if (queued) return;
-      queued = true;
-      requestAnimationFrame(() => {
-        queued = false;
-        markCurrentSection();
-      });
-    },
-    { passive: true },
-  );
 </script>

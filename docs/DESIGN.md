@@ -12,6 +12,17 @@ Single source of truth for UI work on the resource directory (working name: `[Si
 
 Values were read from, or added to, that file on Nov 28, 2026. Every color, padding, gap and corner radius on the screens is bound to a variable.
 
+## Changes made in code after this file was written (Nov 29, 2026)
+
+The site now differs from the Figma file and from the sections below in these ways. Where they disagree, this list and `src/styles/tokens.css` are current. The Figma file has not been updated.
+
+- **Home hero is light.** `bg/hero` is `#E6E8F6` in Light mode (Dark mode keeps `#262B49`). Text on it uses `text/on-hero` and `text/on-hero-muted`, which replace `text/on-dark` and `text/on-dark-muted`; `focus/ring-on-hero` replaces `focus/ring-on-dark`. Suggestion chips are 70% white in Light mode.
+- **Home hero is smaller on desktop.** Headline uses `Heading/H1` (44) instead of `Display` (56); padding 32 / 36; radius `3xl`.
+- **Category pages have no Run-by filter.** The Section chips moved from the header into the filter bar, and they now filter: "All" plus one chip per section. Off = tint fill with ink text; on = ink fill with tint text. Run-by badges stay on cards.
+- **Desktop is drawn at 90%.** `--scale: 0.9` in `tokens.css` applies from 1200 px up, so a 44 px control is about 40 px there. Phones and tablets are unchanged and keep 44 px touch targets.
+- **Content fills the shell.** The 1076 px and 1144 px content max widths are gone; the 1440 px shell cap still applies.
+- **Sidebar.** A Light/Dark switch sits under "Suggest a resource". Nav rows tighten on short windows so the nav fits without scrolling, and no scrollbar is drawn.
+
 There is **no codebase yet** (no global CSS, theme config or Tailwind config). When code is written, generate its tokens from the Figma variables below; don't hand-copy hex values. Anything still undecided is marked **[NEEDS INPUT]**.
 
 ---

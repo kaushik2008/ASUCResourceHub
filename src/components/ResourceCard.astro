@@ -22,7 +22,7 @@ const { card, pageName, pages, anchor = false, ...attributes } = Astro.props;
 const links = [{ label: card.link_label, url: card.url }, ...card.extra_links];
 ---
 
-<article class="card" id={anchor ? card.id : undefined} data-id={card.id} data-groups={card.groups.join(' ')} {...attributes}>
+<article class="card" id={anchor ? card.id : undefined} data-id={card.id} {...attributes}>
   <span class="badge"><span class="sr-only">Run by </span>{card.run_by}</span>
   <h3 class="card__title">{card.title}</h3>
   <p class="card__description">{card.description}</p>

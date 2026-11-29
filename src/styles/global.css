@@ -173,13 +173,35 @@ textarea {
     display: flex;
     align-items: flex-start;
   }
+  /* Everything is drawn a little smaller on desktop. Phones and tablets keep
+     the full sizes so touch targets stay 44px. */
+  html {
+    zoom: var(--scale);
+  }
+  .shell {
+    max-width: calc(1440px / var(--scale));
+  }
   .site-header {
     flex: none;
     width: 280px;
-    max-height: 100vh;
+    /* Stays in view while the page scrolls. On a short window it can still be
+       scrolled, but without a scrollbar drawn beside the nav. */
+    max-height: calc(100vh / var(--scale));
     overflow-y: auto;
+    scrollbar-width: none;
     padding: var(--space-16);
     background: none;
+  }
+  .site-header::-webkit-scrollbar {
+    display: none;
+  }
+  /* Nav rows get tighter as the window gets shorter, so the whole nav fits
+     without scrolling down to about 530px of height. 482px is everything in
+     the sidebar except the rows' top and bottom padding; 26 is that padding
+     counted across the 13 rows (12 pages + the Light/Dark switch). */
+  .nav-panel .nav-item,
+  .nav-panel .theme-toggle {
+    padding-block: clamp(var(--space-4), (100vh / var(--scale) - 482px) / 26, var(--space-12));
   }
   .topbar {
     display: none;
@@ -198,15 +220,8 @@ textarea {
     flex: 1;
     padding: var(--space-16) var(--space-16) var(--space-24) 0;
   }
-  .main > * {
-    max-width: 1144px;
-  }
   .main--home {
-    align-items: center;
-    padding: var(--space-40) var(--space-40) var(--space-24) var(--space-24);
-  }
-  .main--home > * {
-    max-width: 1076px;
+    padding: var(--space-16) var(--space-40) var(--space-24) var(--space-24);
   }
 }
 
@@ -422,27 +437,28 @@ textarea {
   opacity: 1;
 }
 
-.chip--section {
+/* Section filter on a category page, in that category's colors. */
+.chip--section,
+.chip--section:hover {
   padding: 0 var(--space-14);
-  background: var(--overlay-chip-on-tint);
+  background: var(--cat-tint);
   color: var(--cat-ink);
 }
 .chip--section:hover {
-  background: var(--bg-surface);
+  opacity: 0.8;
 }
-.chip--section[aria-current='true'] {
+.chip--section[aria-pressed='true'],
+.chip--section[aria-pressed='true']:hover {
   background: var(--cat-ink);
   color: var(--cat-tint);
-  font: var(--text-button);
 }
-.chip--section[aria-current='true']:hover {
-  background: var(--cat-ink);
+.chip--section[aria-pressed='true']:hover {
   opacity: 0.9;
 }
 
 .chip--suggestion {
   background: var(--overlay-hero-chip);
-  color: var(--text-on-dark);
+  color: var(--text-on-hero);
 }
 .chip--suggestion:hover {
   background: var(--overlay-hero-chip-hover);
@@ -473,10 +489,10 @@ textarea {
   padding: var(--space-24) var(--space-20);
   border-radius: var(--radius-2xl);
   background: var(--bg-hero);
-  color: var(--text-on-dark);
+  color: var(--text-on-hero);
 }
 .hero :focus-visible {
-  outline-color: var(--focus-ring-on-dark);
+  outline-color: var(--focus-ring-on-hero);
 }
 .hero__tag {
   padding: var(--space-6) var(--space-12);
@@ -490,7 +506,7 @@ textarea {
   letter-spacing: -0.03em;
 }
 .hero__lead {
-  color: var(--text-on-dark-muted);
+  color: var(--text-on-hero-muted);
   font: var(--text-body-lead);
 }
 
@@ -501,11 +517,11 @@ textarea {
   width: 100%;
 }
 .ask__label {
-  color: var(--text-on-dark-muted);
+  color: var(--text-on-hero-muted);
   font: var(--text-button);
 }
 .ask__helper {
-  color: var(--text-on-dark-muted);
+  color: var(--text-on-hero-muted);
   font: var(--text-body-small);
 }
 .ask-bar {
@@ -518,7 +534,7 @@ textarea {
   color: var(--text-primary);
 }
 .ask-bar:focus-within {
-  outline: 2px solid var(--focus-ring-on-dark);
+  outline: 2px solid var(--focus-ring-on-hero);
   outline-offset: 2px;
 }
 .ask-bar__input {
@@ -637,7 +653,7 @@ textarea {
 
 @media (min-width: 768px) {
   .home {
-    gap: var(--space-36);
+    gap: var(--space-24);
   }
   .tile-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -650,13 +666,11 @@ textarea {
 
 @media (min-width: 1200px) {
   .hero {
-    gap: var(--space-18);
-    padding: var(--space-48);
-    border-radius: var(--radius-4xl);
+    padding: var(--space-32) var(--space-36);
+    border-radius: var(--radius-3xl);
   }
   .hero h1 {
-    font: var(--text-display);
-    letter-spacing: -0.035em;
+    font: var(--text-h1);
   }
   .ask-bar__input {
     padding: 0 var(--space-16);
@@ -821,6 +835,17 @@ textarea {
     align-items: center;
     justify-content: space-between;
     padding: var(--space-12) var(--space-12) var(--space-12) var(--space-20);
+  }
+  .filter-bar {
+    flex-wrap: nowrap;
+    align-items: flex-start;
+  }
+  .filter-bar__sections {
+    flex: 1;
+    align-items: flex-start;
+  }
+  .filter-bar__sections .filter-bar__label {
+    line-height: 44px;
   }
   .filter-bar .search-input {
     flex: none;

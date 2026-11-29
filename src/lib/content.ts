@@ -1,7 +1,6 @@
 import data from '../content/resources.json';
 import { CATEGORIES } from '../content/categories';
 import { CRISIS_IDS } from '../config';
-import { runByGroups, type RunByGroup } from './format.ts';
 
 export interface Link {
   label: string;
@@ -42,15 +41,13 @@ export interface Card extends Fields {
   needs_verification: boolean;
   page: string;
   section: string;
-  groups: RunByGroup[];
 }
 
 const resources = data.resources as Resource[];
 
 function toCard(resource: Resource, placement: Placement): Card {
   const { placements, owner, ...record } = resource;
-  const card = { ...record, ...placement };
-  return { ...card, groups: runByGroups(card.run_by) };
+  return { ...record, ...placement };
 }
 
 export const lastUpdated = data.last_updated;

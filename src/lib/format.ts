@@ -1,34 +1,5 @@
 // Pure helpers with no Astro imports, so node --test can load them directly.
 
-export const RUN_BY_GROUPS = [
-  { id: 'asuc', label: 'ASUC' },
-  { id: 'student-union', label: 'Student Union' },
-  { id: 'campus', label: 'Campus' },
-  { id: 'student-orgs', label: 'Student orgs' },
-  { id: 'city-off-campus', label: 'City & off-campus' },
-] as const;
-
-export type RunByGroup = (typeof RUN_BY_GROUPS)[number]['id'];
-
-/**
- * Maps a Run-by value to the filters it matches (DESIGN.md 5.4).
- * Combined values ("ASUC + Campus") match every filter they name; a
- * qualifier ("Student Union partner", "Campus (ASUC-created)") falls under
- * its first word.
- */
-export function runByGroups(runBy: string): RunByGroup[] {
-  const groups = runBy.split('+').map((part): RunByGroup => {
-    const name = part.trim().toLowerCase();
-    if (name.startsWith('asuc')) return 'asuc';
-    if (name.startsWith('student union')) return 'student-union';
-    if (name.startsWith('student org')) return 'student-orgs';
-    if (name.startsWith('campus')) return 'campus';
-    if (name.startsWith('city') || name.startsWith('off-campus')) return 'city-off-campus';
-    throw new Error(`Unknown "Run by" value: "${runBy}"`);
-  });
-  return [...new Set(groups)];
-}
-
 export function formatDate(iso: string): string {
   return new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-US', {
     month: 'short',

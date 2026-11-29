@@ -13,7 +13,7 @@
   --bg-page-hover: light-dark(#e7e5de, #232733);
   --bg-surface: light-dark(#ffffff, #1b1e26);
   --bg-surface-hover: light-dark(#f7f6f2, #232733);
-  --bg-hero: light-dark(#1e2235, #262b49);
+  --bg-hero: light-dark(#e6e8f6, #262b49);
   --accent-yellow: #ffd66b;
   --accent-yellow-hover: #ffc93d;
   --action-primary: light-dark(#16181d, #eef0f3);
@@ -21,18 +21,18 @@
   --action-on-primary: light-dark(#ffffff, #16181d);
   --text-primary: light-dark(#16181d, #eef0f3);
   --text-muted: light-dark(#4e535e, #a4a9b6);
-  --text-on-dark: #ffffff;
-  --text-on-dark-muted: #c9cce0;
+  --text-on-hero: light-dark(#16181d, #ffffff);
+  --text-on-hero-muted: light-dark(#4e535e, #c9cce0);
   --text-on-accent: #16181d;
   --border-input: light-dark(#8c909a, #6b7080);
   --border-subtle: light-dark(#e3e1da, #2c303a);
   --focus-ring: light-dark(#3b5bdb, #8fa8ff);
-  --focus-ring-on-dark: #ffd66b;
+  --focus-ring-on-hero: light-dark(#3b5bdb, #ffd66b);
   --state-disabled-bg: light-dark(#e7e5de, #2a2d36);
   --state-disabled-text: light-dark(#8c909a, #6b7080);
   --overlay-scrim: light-dark(rgb(22 24 29 / 55%), rgb(0 0 0 / 65%));
-  --overlay-hero-chip: rgb(255 255 255 / 12%);
-  --overlay-hero-chip-hover: rgb(255 255 255 / 24%);
+  --overlay-hero-chip: light-dark(rgb(255 255 255 / 70%), rgb(255 255 255 / 12%));
+  --overlay-hero-chip-hover: light-dark(#ffffff, rgb(255 255 255 / 24%));
   --overlay-chip-on-tint: light-dark(rgb(255 255 255 / 70%), rgb(0 0 0 / 25%));
 
   /* Bento: status */
@@ -128,6 +128,10 @@
   --text-badge: 800 12px/1.3 var(--font-family);
   --text-input-ask: 500 17px/1.5 var(--font-family);
   --text-input-search: 400 15px/1.5 var(--font-family);
+
+  /* Desktop scale: the whole interface is drawn at this fraction of the
+     Figma sizes on screens 1200px and wider. 1 = Figma size. */
+  --scale: 0.9;
 
   /* Motion */
   --motion-color: 150ms ease-out;
