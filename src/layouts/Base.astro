@@ -7,6 +7,7 @@ import Menu from '@lucide/astro/icons/menu';
 import Moon from '@lucide/astro/icons/moon';
 import Sun from '@lucide/astro/icons/sun';
 import X from '@lucide/astro/icons/x';
+import ChatWidget from '../components/ChatWidget.astro';
 import Footer from '../components/Footer.astro';
 import { SITE } from '../config';
 import { CATEGORIES } from '../content/categories';
@@ -96,6 +97,7 @@ const fullTitle = title ? `${title} · ${SITE.name}` : `${SITE.name} · ${SITE.t
       </main>
     </div>
     <slot name="after" />
+    <ChatWidget />
     <script>
       const toggle = document.querySelector<HTMLButtonElement>('[data-menu-toggle]')!;
       const root = document.documentElement;

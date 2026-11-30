@@ -78,6 +78,20 @@ The site name is set once in `src/config.ts`.
 2. In this repo, add two Actions variables (Settings → Secrets and variables → Actions → Variables): `SUPABASE_URL` (Project URL) and `SUPABASE_PUBLISHABLE_KEY` (publishable/anon key, from Project Settings → API). Never use the secret or service_role key.
 3. Push to `main` or re-run the workflow. Suggestions and reports then appear in Table Editor → `submissions`, with the form fields in `data`.
 
+### Chat assistant
+
+Every page has an **Ask for help** button (PRD F11). The browser finds matching cards with the same search as the Ask bar, then the `assistant` Supabase Edge Function (`supabase/functions/assistant/index.ts`) asks Claude to answer from those cards only. Answers cite cards as `[[card-id]]`, which the site turns into links. Messages that suggest danger show the crisis numbers without calling the AI. If the function isn't deployed or fails, the chat lists matching cards instead.
+
+To turn it on:
+
+1. Get an API key at [console.anthropic.com](https://console.anthropic.com) (needs billing; the default model is Claude Haiku, which is cheap).
+2. In Supabase: **Edge Functions → Secrets**, add `ANTHROPIC_API_KEY`. Optional: `ALLOWED_ORIGINS` (e.g. `https://wolf9999.github.io`) so only the site can call it, and `ANTHROPIC_MODEL`.
+3. Deploy the function, named `assistant`, with JWT verification off:
+   - Dashboard: **Edge Functions → Deploy a new function → Via Editor**, name it `assistant`, paste `supabase/functions/assistant/index.ts`, deploy, then turn off **Verify JWT** in its settings.
+   - Or CLI: `supabase functions deploy assistant --project-ref <ref>` (`supabase/config.toml` already turns JWT verification off).
+
+The site finds the function from `SUPABASE_URL`, so no new GitHub variable is needed.
+
 ## Still open
 
 From the PRD and DESIGN.md:

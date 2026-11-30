@@ -37,3 +37,11 @@ export const FORMS_ENDPOINT: string =
   SUPABASE_URL && SUPABASE_KEY
     ? `${SUPABASE_URL}/rest/v1/submissions`
     : (import.meta.env.PUBLIC_FORMS_ENDPOINT ?? '');
+
+// The chat assistant (PRD F11) calls the `assistant` Supabase Edge Function
+// (supabase/functions/assistant). Without Supabase, PUBLIC_ASSISTANT_URL can
+// point elsewhere; with neither, the chat answers with matching cards only.
+export const ASSISTANT_URL: string =
+  SUPABASE_URL && SUPABASE_KEY
+    ? `${SUPABASE_URL}/functions/v1/assistant`
+    : (import.meta.env.PUBLIC_ASSISTANT_URL ?? '');

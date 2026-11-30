@@ -1,0 +1,391 @@
+---
+// Chat assistant (PRD F11): a button on every page that opens a small chat
+// panel. Answers come only from cards on this site and link to them. Messages
+// that suggest danger get the crisis numbers first, with no AI call.
+import MessageCircle from '@lucide/astro/icons/message-circle';
+import Send from '@lucide/astro/icons/send';
+import X from '@lucide/astro/icons/x';
+import { crisisCards } from '../lib/content';
+import { url } from '../lib/paths';
+---
+
+<div class="chat" data-chat>
+  <button class="button chat__launcher" type="button" aria-expanded="false" aria-controls="chat-panel" data-chat-toggle>
+    <MessageCircle size={18} aria-hidden="true" />
+    Ask for help
+  </button>
+
+  <section class="chat__panel" id="chat-panel" role="dialog" aria-labelledby="chat-title" hidden data-chat-panel>
+    <header class="chat__header">
+      <h2 id="chat-title">Ask for help</h2>
+      <button class="icon-button" type="button" data-chat-close>
+        <X size={20} aria-hidden="true" />
+        <span class="sr-only">Close chat</span>
+      </button>
+    </header>
+    <p class="chat__note">
+      Answers come only from resources on this site. Chats aren't saved, but don't share personal details. In an
+      emergency, call 911.
+    </p>
+
+    <ol class="chat__log" aria-live="polite" data-chat-log>
+      <li class="chat__msg chat__msg--bot">
+        Hi! Tell me what's going on, like “I can't afford groceries” or “I need a quiet place to study,” and I'll point you
+        to resources that can help.
+      </li>
+    </ol>
+
+    <form class="chat__form" data-chat-form>
+      <label class="sr-only" for="chat-input">Your message</label>
+      <textarea id="chat-input" rows="2" maxlength="500" placeholder="Type your question" data-chat-input></textarea>
+      <button class="button" type="submit" data-chat-send>
+        <Send size={18} aria-hidden="true" />
+        <span class="sr-only">Send</span>
+      </button>
+    </form>
+  </section>
+
+  <template data-chat-crisis>
+    <li class="chat__msg chat__msg--bot chat__msg--crisis">
+      <p><strong>If you're in danger or thinking about hurting yourself, please reach out now.</strong> In an emergency, call 911. These lines are free:</p>
+      <ul>
+        {
+          crisisCards.map((card) => (
+            <li>
+              <a href={url(`/${card.pages[0].slug}/#${card.id}`)}>{card.title}</a>
+              {card.contact && <span>: {card.contact}</span>}
+            </li>
+          ))
+        }
+      </ul>
+    </li>
+  </template>
+</div>
+
+<script>
+  import { url } from '../lib/paths';
+  import { isCrisis } from '../lib/search';
+  import { ask, assistantEnabled, cardHref, findCards, splitCitations, type Turn } from '../lib/assistant';
+  import type { SearchDoc } from '../lib/search';
+
+  const root = document.querySelector<HTMLElement>('[data-chat]')!;
+  const toggle = root.querySelector<HTMLButtonElement>('[data-chat-toggle]')!;
+  const panel = root.querySelector<HTMLElement>('[data-chat-panel]')!;
+  const log = root.querySelector<HTMLOListElement>('[data-chat-log]')!;
+  const form = root.querySelector<HTMLFormElement>('[data-chat-form]')!;
+  const input = root.querySelector<HTMLTextAreaElement>('[data-chat-input]')!;
+  const send = root.querySelector<HTMLButtonElement>('[data-chat-send]')!;
+  const crisisTemplate = root.querySelector<HTMLTemplateElement>('[data-chat-crisis]')!;
+
+  const turns: Turn[] = [];
+  let busy = false;
+
+  function setOpen(open: boolean) {
+    panel.hidden = !open;
+    toggle.setAttribute('aria-expanded', String(open));
+    root.classList.toggle('chat--open', open);
+    if (open) input.focus();
+    else toggle.focus();
+  }
+
+  toggle.addEventListener('click', () => setOpen(panel.hasAttribute('hidden')));
+  root.querySelector('[data-chat-close]')!.addEventListener('click', () => setOpen(false));
+  panel.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') setOpen(false);
+  });
+
+  function addMessage(who: 'user' | 'bot', ...content: (Node | string)[]) {
+    const item = document.createElement('li');
+    item.className = `chat__msg chat__msg--${who}`;
+    item.append(...content);
+    log.append(item);
+    log.scrollTop = log.scrollHeight;
+    return item;
+  }
+
+  function link(doc: SearchDoc) {
+    const a = document.createElement('a');
+    a.href = cardHref(doc);
+    a.textContent = doc.title;
+    return a;
+  }
+
+  /** A short list of cards, used when there's no AI answer. */
+  function cardList(cards: SearchDoc[]) {
+    const list = document.createElement('ul');
+    for (const doc of cards) {
+      const item = document.createElement('li');
+      item.append(link(doc));
+      list.append(item);
+    }
+    return list;
+  }
+
+  function paragraph(...content: (Node | string)[]) {
+    const p = document.createElement('p');
+    p.append(...content);
+    return p;
+  }
+
+  /** Renders a reply, turning [[card-id]] into links to cards that were sent. */
+  function renderReply(reply: string, cards: SearchDoc[]) {
+    const byId = new Map(cards.map((doc) => [doc.id, doc]));
+    return reply
+      .split(/\n{2,}/)
+      .filter((block) => block.trim())
+      .map((block) =>
+        paragraph(
+          ...splitCitations(block).map((part) => {
+            if ('text' in part) return part.text;
+            const doc = byId.get(part.id);
+            return doc ? link(doc) : '';
+          }),
+        ),
+      );
+  }
+
+  function noMatch() {
+    const browse = document.createElement('a');
+    browse.href = url('/');
+    browse.textContent = 'browse by category';
+    const suggest = document.createElement('a');
+    suggest.href = url('/suggest/');
+    suggest.textContent = 'suggest a resource';
+    return paragraph(
+      "I couldn't find a resource on this site for that. Try different words, ",
+      browse,
+      ', or if something is missing, ',
+      suggest,
+      '.',
+    );
+  }
+
+  async function answer(question: string) {
+    if (isCrisis(question)) {
+      log.append(crisisTemplate.content.cloneNode(true));
+      log.scrollTop = log.scrollHeight;
+      return;
+    }
+
+    const previous = [...turns].reverse().find((t) => t.role === 'user')?.content;
+    const cards = await findCards(question, previous);
+    turns.push({ role: 'user', content: question });
+
+    if (assistantEnabled) {
+      const thinking = addMessage('bot', 'Looking…');
+      thinking.setAttribute('aria-busy', 'true');
+      try {
+        const reply = await ask(turns, cards);
+        turns.push({ role: 'assistant', content: reply });
+        thinking.replaceChildren(...renderReply(reply, cards));
+        thinking.removeAttribute('aria-busy');
+        return;
+      } catch {
+        thinking.remove();
+        turns.pop();
+      }
+    }
+
+    // No assistant, or it failed: show the best matches instead.
+    if (!cards.length) {
+      addMessage('bot', noMatch());
+      return;
+    }
+    addMessage(
+      'bot',
+      paragraph(assistantEnabled ? "The assistant isn't available right now, but these resources match:" : 'These resources match:'),
+      cardList(cards.slice(0, 4)),
+    );
+  }
+
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const question = input.value.trim();
+    if (!question || busy) return;
+    busy = true;
+    send.disabled = true;
+    input.value = '';
+    addMessage('user', question);
+    try {
+      await answer(question);
+    } catch {
+      addMessage('bot', paragraph('Something went wrong. Please try again.'));
+    } finally {
+      busy = false;
+      send.disabled = false;
+      input.focus();
+    }
+  });
+
+  // Enter sends; Shift+Enter adds a new line.
+  input.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) {
+      event.preventDefault();
+      form.requestSubmit();
+    }
+  });
+</script>
+
+<style is:global>
+  .chat {
+    position: fixed;
+    right: var(--space-20);
+    bottom: var(--space-20);
+    z-index: 25;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: var(--space-12);
+  }
+
+  .chat__launcher {
+    box-shadow: 0 6px 20px rgb(0 0 0 / 18%);
+    border-radius: var(--radius-pill);
+  }
+  .chat--open .chat__launcher {
+    display: none;
+  }
+
+  .chat__panel {
+    display: flex;
+    flex-direction: column;
+    width: min(380px, calc(100vw - 2 * var(--space-20)));
+    height: min(560px, calc(100dvh - 2 * var(--space-20)));
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-2xl);
+    background: var(--bg-surface);
+    color: var(--text-primary);
+    box-shadow: 0 12px 40px rgb(0 0 0 / 22%);
+    overflow: hidden;
+  }
+  .chat__panel[hidden] {
+    display: none;
+  }
+
+  .chat__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-8);
+    padding: var(--space-12) var(--space-12) var(--space-4) var(--space-18);
+  }
+  .chat__header h2 {
+    margin: 0;
+    font: var(--text-h4);
+  }
+
+  .chat__note {
+    margin: 0;
+    padding: 0 var(--space-18) var(--space-12);
+    border-bottom: 1px solid var(--border-subtle);
+    color: var(--text-muted);
+    font: var(--text-caption);
+  }
+
+  .chat__log {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-10);
+    margin: 0;
+    padding: var(--space-16);
+    overflow-y: auto;
+    list-style: none;
+  }
+
+  .chat__msg {
+    max-width: 88%;
+    padding: var(--space-10) var(--space-14);
+    border-radius: var(--radius-lg);
+    font: var(--text-body-medium);
+    overflow-wrap: anywhere;
+  }
+  .chat__msg p {
+    margin: 0;
+  }
+  .chat__msg p + p,
+  .chat__msg p + ul {
+    margin-top: var(--space-8);
+  }
+  .chat__msg ul {
+    margin: 0;
+    padding-left: var(--space-18);
+  }
+  .chat__msg a {
+    color: inherit;
+    font-weight: 700;
+  }
+  .chat__msg--user {
+    align-self: flex-end;
+    background: var(--action-primary);
+    color: var(--action-on-primary);
+    white-space: pre-wrap;
+  }
+  .chat__msg--bot {
+    align-self: flex-start;
+    background: var(--bg-page);
+  }
+  .chat__msg--crisis {
+    background: var(--sc-tint);
+    color: var(--sc-ink);
+  }
+  .chat__msg[aria-busy='true'] {
+    color: var(--text-muted);
+  }
+
+  .chat__form {
+    display: flex;
+    align-items: flex-end;
+    gap: var(--space-8);
+    padding: var(--space-12);
+    border-top: 1px solid var(--border-subtle);
+  }
+  .chat__form textarea {
+    flex: 1;
+    min-height: 44px;
+    max-height: 120px;
+    padding: var(--space-10) var(--space-12);
+    border: 1px solid var(--border-input);
+    border-radius: var(--radius-md);
+    background: var(--bg-surface);
+    color: var(--text-primary);
+    font: var(--text-body-medium);
+    resize: none;
+  }
+  .chat__form textarea:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 1px;
+  }
+  .chat__form .button {
+    flex: none;
+    padding: 0 var(--space-14);
+  }
+  .chat__form .button:disabled {
+    background: var(--state-disabled-bg);
+    color: var(--state-disabled-text);
+    cursor: default;
+  }
+
+  /* Phones: the open panel fills the screen. */
+  @media (max-width: 560px) {
+    .chat {
+      right: var(--space-12);
+      bottom: var(--space-12);
+    }
+    .chat--open {
+      inset: 0;
+    }
+    .chat__panel {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      border-radius: 0;
+    }
+  }
+
+  @media print {
+    .chat {
+      display: none;
+    }
+  }
+</style>
