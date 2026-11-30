@@ -35,6 +35,10 @@ jobs:
           # canonical URLs right, and adapt if a custom domain is added.
           SITE_URL: ${{ steps.pages.outputs.origin }}
           BASE_PATH: ${{ steps.pages.outputs.base_path }}
+          # Repo Settings -> Secrets and variables -> Actions -> Variables.
+          # Leave unset to keep the forms in preview mode.
+          PUBLIC_SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          PUBLIC_SUPABASE_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

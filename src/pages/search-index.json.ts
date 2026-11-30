@@ -21,6 +21,8 @@ export const GET: APIRoute = () => {
       sections: [...new Set(card.sections)].join(' '),
       pages: card.pages.map((p) => p.name).join(' '),
       tags: card.tags.join(' '),
+      page_slug: card.pages[0].slug,
+      link: card.url,
     };
   });
   return new Response(JSON.stringify(docs), { headers: { 'Content-Type': 'application/json' } });

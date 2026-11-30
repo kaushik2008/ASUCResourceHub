@@ -1,6 +1,6 @@
 // Client-side behaviour shared by the Suggest a resource page and the Report
 // a problem popup: required-field errors (DESIGN.md 5.9) and sending.
-import { FORMS_ENDPOINT } from '../config';
+import { FORMS_ENDPOINT, SUPABASE_KEY } from '../config';
 
 type Control = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
 
@@ -48,10 +48,16 @@ export function wireForm(form: HTMLFormElement, kind: string, onSent: () => void
       const submit = form.querySelector<HTMLButtonElement>('[type="submit"]');
       if (submit) submit.disabled = true;
       try {
-        const body = JSON.stringify({ kind, ...Object.fromEntries(new FormData(form)) });
+        const fields = Object.fromEntries(new FormData(form));
+        // Supabase stores the fields in one jsonb column, so the Add, Fix and
+        // Report forms share a table; other endpoints get the flat shape.
+        const body = JSON.stringify(SUPABASE_KEY ? { kind, data: fields } : { kind, ...fields });
         const response = await fetch(FORMS_ENDPOINT, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: {
+            'Content-Type': 'application/json',
+            ...(SUPABASE_KEY ? { apikey: SUPABASE_KEY, Prefer: 'return=minimal' } : {}),
+          },
           body,
         });
         if (!response.ok) throw new Error(String(response.status));

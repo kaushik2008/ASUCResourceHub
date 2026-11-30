@@ -26,4 +26,22 @@ export const CRISIS_IDS = [
   'path-to-care-care-line',
 ];
 
-export const FORMS_ENDPOINT: string = import.meta.env.PUBLIC_FORMS_ENDPOINT ?? '';
+// Form submissions. When Supabase is configured, the Suggest and Report forms
+// insert into its `submissions` table (see supabase/migrations). Otherwise they
+// POST to PUBLIC_FORMS_ENDPOINT, or run in preview mode if that is empty too.
+// The key must be the publishable (anon) key: it ships in the public site.
+const SUPABASE_URL: string = (import.meta.env.PUBLIC_SUPABASE_URL ?? '').replace(/\/+$/, '');
+export const SUPABASE_KEY: string = SUPABASE_URL ? (import.meta.env.PUBLIC_SUPABASE_KEY ?? '') : '';
+
+export const FORMS_ENDPOINT: string =
+  SUPABASE_URL && SUPABASE_KEY
+    ? `${SUPABASE_URL}/rest/v1/submissions`
+    : (import.meta.env.PUBLIC_FORMS_ENDPOINT ?? '');
+
+// The chat assistant (PRD F11) calls the `assistant` Supabase Edge Function
+// (supabase/functions/assistant). Without Supabase, PUBLIC_ASSISTANT_URL can
+// point elsewhere; with neither, the chat answers with matching cards only.
+export const ASSISTANT_URL: string =
+  SUPABASE_URL && SUPABASE_KEY
+    ? `${SUPABASE_URL}/functions/v1/assistant`
+    : (import.meta.env.PUBLIC_ASSISTANT_URL ?? '');

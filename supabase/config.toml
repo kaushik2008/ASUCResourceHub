@@ -1,0 +1,6 @@
+project_id = "asucresourcehub"
+
+# The site calls the assistant with the publishable key, which is not a JWT,
+# so the function must not require one.
+[functions.assistant]
+verify_jwt = false

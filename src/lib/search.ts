@@ -13,6 +13,9 @@ export interface SearchDoc {
   sections: string;
   pages: string;
   tags: string;
+  /** Not searched: where the chat assistant links to (first page) and the card's own link. */
+  page_slug: string;
+  link: string;
 }
 
 // Messages that suggest self-harm or danger. A match puts the crisis numbers
