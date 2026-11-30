@@ -62,6 +62,7 @@ Copy `.env.example` to `.env`.
 
 - `SITE_URL`: the public URL, for canonical links.
 - `PUBLIC_FORMS_ENDPOINT`: where the Suggest and Report forms POST JSON. While it is empty the forms run in preview mode and say so on the page; nothing is stored.
+- `PUBLIC_SUPABASE_URL` and `PUBLIC_SUPABASE_KEY`: when both are set, the forms insert into Supabase instead (see below). Use the publishable (anon) key only.
 
 - `BASE_PATH`: only when the site is served from a sub-path. Internal links go through `url()` in `src/lib/paths.ts`, so use it for any new link.
 
@@ -71,12 +72,17 @@ The site name is set once in `src/config.ts`.
 
 `.github/workflows/deploy.yml` tests, builds and publishes to GitHub Pages on every push to `main` (or from the Actions tab). One-time setup: repo Settings → Pages → Source: **GitHub Actions**. The workflow sets `SITE_URL` and `BASE_PATH` itself.
 
+### Storing form submissions in Supabase
+
+1. In your Supabase project, run `supabase/migrations/20261129000000_submissions.sql` in the SQL Editor. It creates a `submissions` table that site visitors can insert into but not read.
+2. In this repo, add two Actions variables (Settings → Secrets and variables → Actions → Variables): `SUPABASE_URL` (Project URL) and `SUPABASE_PUBLISHABLE_KEY` (publishable/anon key, from Project Settings → API). Never use the secret or service_role key.
+3. Push to `main` or re-run the workflow. Suggestions and reports then appear in Table Editor → `submissions`, with the form fields in `data`.
+
 ## Still open
 
 From the PRD and DESIGN.md:
 
 - Site name, logo and domain (`[Site name]` is a placeholder).
-- Where suggestions and reports land (set `PUBLIC_FORMS_ENDPOINT` once decided).
 - Whether the Ask bar calls a shared Berkeley Goggles assistant.
 - Moving content from JSON in the repo to a CMS or Airtable so non-engineers can edit without a deploy.
 - Structured hours, which the "Open now" filter (P1) needs.
