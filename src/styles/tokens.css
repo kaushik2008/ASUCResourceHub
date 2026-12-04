@@ -129,13 +129,44 @@
   --text-input-ask: 500 17px/1.5 var(--font-family);
   --text-input-search: 400 15px/1.5 var(--font-family);
 
-  /* Desktop scale: the whole interface is drawn at this fraction of the
-     Figma sizes on screens 1200px and wider. 1 = Figma size. */
-  --scale: 0.9;
+  /* Scale: the whole interface is drawn at this multiple of the Figma sizes
+     (html { zoom } in global.css). The fixed values here are the fallback;
+     the rules after this block make it follow the window width. */
+  --scale: 1;
 
   /* Motion */
   --motion-color: 150ms ease-out;
   --motion-modal: 200ms ease-out;
+}
+
+@media (min-width: 1200px) {
+  :root {
+    --scale: 0.9;
+  }
+}
+
+/* Fluid scale. tan(atan2(a, b)) is a / b as a plain number, which is what
+   zoom needs; browsers without it keep the fixed values above.
+   - Phones: Figma size at 390px wide, growing with wider phones. Never below
+     1, so touch targets stay 44px.
+   - Tablets: Figma size up to 1024px, then growing a little.
+   - Desktop: the layout is 1600 units wide, so 1440px gives 0.9 and a 1920px
+     monitor 1.2. Held at 0.85 on small laptop windows so text stays readable,
+     and at 1.25 (2000px): wider screens get side margins, not bigger text. */
+@supports (zoom: tan(atan2(1px, 1px))) {
+  :root {
+    --scale: clamp(1, tan(atan2(100vw, 390px)), 1.15);
+  }
+  @media (min-width: 768px) {
+    :root {
+      --scale: clamp(1, tan(atan2(100vw, 1024px)), 1.1);
+    }
+  }
+  @media (min-width: 1200px) {
+    :root {
+      --scale: clamp(0.85, tan(atan2(100vw, 1600px)), 1.25);
+    }
+  }
 }
 
 /* Set on <html> by the Light/Dark toggle in the nav (layouts/Base.astro).

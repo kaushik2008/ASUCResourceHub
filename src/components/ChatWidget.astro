@@ -249,8 +249,8 @@ import { url } from '../lib/paths';
   .chat__panel {
     display: flex;
     flex-direction: column;
-    width: min(380px, calc(100vw - 2 * var(--space-20)));
-    height: min(560px, calc(100dvh - 2 * var(--space-20)));
+    width: min(380px, calc(100vw / var(--scale) - 2 * var(--space-20)));
+    height: min(560px, calc(100dvh / var(--scale) - 2 * var(--space-20)));
     border: 1px solid var(--border-subtle);
     border-radius: var(--radius-2xl);
     background: var(--bg-surface);

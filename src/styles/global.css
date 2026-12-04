@@ -7,6 +7,9 @@
 }
 
 html {
+  /* Draws everything at --scale, which follows the window width (tokens.css).
+     Viewport units below are divided by it, because zoom multiplies them. */
+  zoom: var(--scale);
   -webkit-text-size-adjust: 100%;
   scroll-behavior: smooth;
   scroll-padding-top: var(--space-16);
@@ -169,17 +172,12 @@ textarea {
 }
 
 @media (min-width: 1200px) {
+  /* The layout is 1600 units wide at full size; past the largest scale it
+     stops growing and is centred. */
   .shell {
     display: flex;
     align-items: flex-start;
-  }
-  /* Everything is drawn a little smaller on desktop. Phones and tablets keep
-     the full sizes so touch targets stay 44px. */
-  html {
-    zoom: var(--scale);
-  }
-  .shell {
-    max-width: calc(1440px / var(--scale));
+    max-width: 1600px;
   }
   .site-header {
     flex: none;
@@ -1190,9 +1188,9 @@ select.field__control:has(option[value='']:checked) {
 /* ---------- Modal ---------- */
 
 .modal {
-  width: min(560px, 100vw - 2 * var(--space-16));
+  width: min(560px, 100vw / var(--scale) - 2 * var(--space-16));
   max-width: none;
-  max-height: calc(100dvh - 2 * var(--space-16));
+  max-height: calc(100dvh / var(--scale) - 2 * var(--space-16));
   padding: var(--space-32);
   border: 0;
   border-radius: var(--radius-3xl);
