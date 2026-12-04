@@ -1,7 +1,6 @@
-// Site-wide settings. The name is still an open question in the PRD and
-// DESIGN.md, so every screen shows this placeholder until one is chosen.
+// Site-wide settings.
 export const SITE = {
-  name: '[Site name]',
+  name: 'Bear Base',
   tagline: 'Every ASUC, Student Union & campus resource',
   description:
     'Find any ASUC, Student Union or campus resource at UC Berkeley by what you need, not by which office runs it.',

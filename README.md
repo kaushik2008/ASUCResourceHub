@@ -1,4 +1,4 @@
-# ASUC Resource Hub
+# Bear Base
 
 One website where a Berkeley student can find any ASUC, Student Union or campus resource by what they need. 12 need-based pages of resource cards, with search, filters and a "suggest a resource" form.
 
@@ -96,7 +96,7 @@ The site finds the function from `SUPABASE_URL`, so no new GitHub variable is ne
 
 From the PRD and DESIGN.md:
 
-- Site name, logo and domain (`[Site name]` is a placeholder).
+- Logo and domain.
 - Whether the Ask bar calls a shared Berkeley Goggles assistant.
 - Moving content from JSON in the repo to a CMS or Airtable so non-engineers can edit without a deploy.
 - Structured hours, which the "Open now" filter (P1) needs.
